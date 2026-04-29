@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Lab Calculator by ILYH</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef3f8;--panel:#ffffff;--panel-2:#f7f9fc;--line:#d3dbe8;
+  --brand:#003865;--brand-dk:#002b4d;--brand-mid:#0f4f83;--brand-soft:#dbe8f5;
+  --ink:#152433;--muted:#64748b;--ok:#1f7a4a;--warn:#a05a00;--err:#a11c1c;
+  --r:10px;--shadow:0 4px 16px rgba(0,0,0,.08);
+}
+html{font-size:15px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#f3f6fa 0%,#eaf0f7 100%);color:var(--ink);min-height:100vh;padding-bottom:52px}
+
+/* Header */
+header{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-mid) 100%);color:#fff;padding:16px 24px 12px;box-shadow:0 3px 18px rgba(0,0,0,.18)}
+header h1{font-size:30px;font-weight:700;letter-spacing:.2px}
+header p{font-size:.8rem;opacity:.78;margin-top:3px}
+header .author{font-size:.8rem;opacity:.78;margin-top:2px;text-align:right}
+
+/* Main */
+main{max-width:1060px;margin:0 auto;padding:16px 16px}
+
+/* Tabs */
+.tab-bar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab-btn{padding:7px 14px;border:none;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:.83rem;font-weight:600;cursor:pointer;transition:color .12s,border-color .12s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn:active{transform:none}
+.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* Panels */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Card */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.card-head{padding:10px 16px;font-weight:700;font-size:.9rem;color:var(--ink);display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.card-head .icon{font-size:1rem;opacity:.7}
+.card-body{padding:16px}
+
+/* Grid layouts */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* Form elements */
+label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:3px}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.88rem;background:#fff;color:var(--ink);transition:border-color .12s}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--brand)}
+.field{margin-bottom:10px}
+.unit-row{display:flex;gap:5px;align-items:center}
+.unit-row input{flex:1}
+.unit-row select{width:auto;flex-shrink:0;min-width:76px}
+
+/* Buttons */
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:.83rem;padding:6px 14px;transition:background .12s,border-color .12s;background:var(--panel);color:var(--ink)}
+button:hover{background:var(--panel-2)}
+button:active{opacity:.8}
+.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-primary:hover{background:#004e8c;border-color:#004e8c}
+.btn-secondary{background:var(--panel);color:var(--ink)}
+.btn-danger{background:#fff5f5;color:var(--err);border-color:#fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-sm{padding:4px 10px;font-size:.78rem}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+/* Result box */
+.result-box{border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 6px 6px 0;padding:12px 16px;margin-top:14px;font-size:.92rem}
+.result-box .result-title{font-weight:700;color:var(--brand);margin-bottom:4px;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
+.result-value{font-size:1.3rem;font-weight:700;color:var(--brand);margin-bottom:2px}
+.result-sub{font-size:.8rem;color:var(--muted)}
+.result-err{border-left-color:var(--err);background:#fff5f5;color:var(--err)}
+.result-ok{border-left-color:var(--ok);background:#f0fdf4;color:var(--ok)}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead th{background:var(--panel-2);padding:7px 10px;text-align:left;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);font-size:.78rem;text-transform:uppercase;letter-spacing:.3px}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--panel-2)}
+tbody td input{border:none;background:transparent;width:100%;font-size:.85rem;padding:0;color:var(--ink)}
+tbody td input:focus{outline:1px dashed var(--brand);border-radius:3px}
+
+/* Buffer table specific */
+.buf-result-table thead th{font-size:.75rem}
+.buf-result-table tbody td{font-size:.85rem}
+.num-cell{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Divider */
+.divider{border:none;border-top:1px solid var(--line);margin:12px 0}
+
+/* Hint */
+.hint{font-size:.76rem;color:var(--muted);margin-top:3px}
+.formula-note{font-size:.76rem;color:var(--muted);margin-top:8px;font-family:Consolas,monospace;opacity:.8}
+
+/* Copyright */
+.copyright-fixed{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:.74rem;color:var(--muted);background:var(--bg);padding:6px 10px;border-top:1px solid var(--line);z-index:1000}
+
+/* MW badge */
+.mw-badge{display:inline-block;font-size:.7rem;background:var(--panel-2);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px;cursor:pointer}
+.mw-badge:hover{color:var(--brand);border-color:var(--brand)}
+
+/* Toggle hint */
+.collapsible-hint{font-size:.76rem;color:var(--brand);cursor:pointer;text-decoration:underline;margin-bottom:6px;display:inline-block}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Easy Lab Calculator v1.0</h1>
+  <p>Dilution · Molarity · Buffer · Cell · PCR</p>
+  <p class="author">By ILYH</p>
+</header>
+
+<main>
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('dilution')">💧 Dilution &amp; C₁V₁=C₂V₂</button>
+    <button class="tab-btn" onclick="switchTab('molarity')">⚗️ Mass ↔ Molarity</button>
+    <button class="tab-btn" onclick="switchTab('buffer')">🧂 Buffer Prep</button>
+    <button class="tab-btn" onclick="switchTab('stockdil')">📦 Stock Dilution Series</button>
+    <button class="tab-btn" onclick="switchTab('unit')">📐 Unit Converter</button>
+    <button class="tab-btn" onclick="switchTab('cell')">🦠 Cell & Protein</button>
+  </div>
+
+  <!-- ===== 1. DILUTION ===== -->
+  <div id="tab-dilution" class="tab-panel active">
+    <div class="card">
+      <div class="card-head"><span class="icon">💧</span>Dilution Calculator</div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <button class="btn-primary btn-sm" id="dilmode_conc" onclick="setDilMode('conc')">C₁ + C₂ → Dilution Factor</button>
+          <button class="btn-secondary btn-sm" id="dilmode_df" onclick="setDilMode('df')">DF + C₁ → C₂ (and volumes)</button>
+        </div>
+        <div id="dil_conc_mode">
+          <div class="grid2" style="max-width:520px">
+            <div class="field">
+              <label>Stock Concentration (C₁)</label>
+              <div class="unit-row">
+                <input type="number" id="dil_c1" placeholder="e.g. 10" min="0" oninput="calcDilution()">
+                <select id="dil_c1_unit" onchange="calcDilution()">
+                  <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                  <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option><option>%</option><option>U/mL</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Desired Concentration (C₂)</label>
+              <div class="unit-row">
+                <input type="number" id="dil_c2" placeholder="e.g. 1" min="0" oninput="calcDilution()">
+                <select id="dil_c2_unit" onchange="calcDilution()">
+                  <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                  <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option><option>%</option><option>U/mL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="dil_df_mode" style="display:none">
+          <div class="grid3">
+            <div class="field">
+              <label>Stock Concentration (C₁)</label>
+              <div class="unit-row">
+                <input type="number" id="dil_df_c1" placeholder="e.g. 10" min="0" oninput="calcDilutionDF()">
+                <select id="dil_df_c1_unit" onchange="calcDilutionDF()">
+                  <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                  <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option><option>%</option><option>U/mL</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Dilution Factor (e.g. 10 = 1:10)</label>
+              <input type="number" id="dil_df_factor" placeholder="e.g. 10" min="1.001" step="any" oninput="calcDilutionDF()">
+            </div>
+            <div class="field">
+              <label>Final Volume (V₂)</label>
+              <div class="unit-row">
+                <input type="number" id="dil_df_v2" placeholder="e.g. 1000" min="0" oninput="calcDilutionDF()">
+                <select id="dil_df_v2_unit" onchange="calcDilutionDF()">
+                  <option>L</option><option>mL</option><option selected>µL</option><option>nL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="dil_result" class="result-box" style="display:none"></div>
+        <div class="formula-note">DF = C₁ / C₂ &nbsp;|&nbsp; C₂ = C₁ / DF &nbsp;|&nbsp; V₁ = C₂ × V₂ / C₁</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="icon">🔢</span>Serial Dilution Table</div>
+      <div class="card-body">
+        <div class="grid3">
+          <div class="field">
+            <label>Starting Concentration</label>
+            <div class="unit-row">
+              <input type="number" id="df_start" placeholder="e.g. 1000" min="0" oninput="calcDFTable()">
+              <select id="df_start_unit" onchange="calcDFTable()">
+                <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Dilution Factor (e.g. 10 = 1:10)</label>
+            <input type="number" id="df_factor" placeholder="e.g. 2" min="1.01" step="any" oninput="calcDFTable()">
+          </div>
+          <div class="field">
+            <label>Number of Steps</label>
+            <input type="number" id="df_steps" placeholder="e.g. 8" min="1" max="20" value="8" oninput="calcDFTable()">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:4px">
+          <div class="field" style="margin:0;flex:1">
+            <label>Well Volume per Step (optional — for add/diluent volumes)</label>
+            <div class="unit-row">
+              <input type="number" id="df_wellvol" placeholder="e.g. 100" min="0" step="any" oninput="calcDFTable()">
+              <select id="df_wellvol_unit" onchange="calcDFTable()">
+                <option>mL</option><option selected>µL</option><option>nL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="df_table_wrap" style="margin-top:10px;overflow-x:auto"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="icon">🔁</span>C₁V₁ = C₂V₂ — Solve any missing variable</div>
+      <div class="card-body">
+        <p class="hint" style="margin-bottom:10px">Leave one field blank to solve for it.</p>
+        <div class="grid2">
+          <div>
+            <div class="field">
+              <label>C₁ — Initial Concentration</label>
+              <div class="unit-row">
+                <input type="number" id="cv_c1" placeholder="blank to solve" min="0" oninput="calcC1V1()">
+                <select id="cv_c1u" onchange="calcC1V1()">
+                  <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                  <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option><option>%</option><option>U/mL</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>V₁ — Initial Volume</label>
+              <div class="unit-row">
+                <input type="number" id="cv_v1" placeholder="blank to solve" min="0" oninput="calcC1V1()">
+                <select id="cv_v1u" onchange="calcC1V1()">
+                  <option>L</option><option>mL</option><option selected>µL</option><option>nL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label>C₂ — Final Concentration</label>
+              <div class="unit-row">
+                <input type="number" id="cv_c2" placeholder="blank to solve" min="0" oninput="calcC1V1()">
+                <select id="cv_c2u" onchange="calcC1V1()">
+                  <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                  <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option><option>%</option><option>U/mL</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>V₂ — Final Volume</label>
+              <div class="unit-row">
+                <input type="number" id="cv_v2" placeholder="blank to solve" min="0" oninput="calcC1V1()">
+                <select id="cv_v2u" onchange="calcC1V1()">
+                  <option>L</option><option>mL</option><option selected>µL</option><option>nL</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="cv_result" class="result-box" style="display:none"></div>
+        <div class="formula-note">C₁V₁ = C₂V₂</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 3. MASS ↔ MOLARITY ===== -->
+  <div id="tab-molarity" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><span class="icon">⚗️</span>Mass / Molarity / Volume — Solve any one
+        <span class="mw-badge" onclick="showMWHint()" style="margin-left:10px">common MWs ▾</span>
+      </div>
+      <div class="card-body">
+        <p class="hint" style="margin-bottom:10px">Enter MW + any two fields; leave one blank to solve.</p>
+        <div class="grid3">
+          <div class="field">
+            <label>Molecular Weight (g/mol)</label>
+            <input type="number" id="mol_mw" placeholder="required" min="0" step="any" oninput="calcMolarity()">
+          </div>
+          <div class="field">
+            <label>Mass — blank to solve</label>
+            <div class="unit-row">
+              <input type="number" id="mol_mass" placeholder="blank to solve" min="0" step="any" oninput="calcMolarity()">
+              <select id="mol_mass_unit" onchange="calcMolarity()">
+                <option>kg</option><option>g</option><option>mg</option><option selected>µg</option><option>ng</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Volume — blank to solve</label>
+            <div class="unit-row">
+              <input type="number" id="mol_vol" placeholder="blank to solve" min="0" step="any" oninput="calcMolarity()">
+              <select id="mol_vol_unit" onchange="calcMolarity()">
+                <option>L</option><option selected>mL</option><option>µL</option><option>nL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Concentration — blank to solve</label>
+          <div class="unit-row" style="max-width:280px">
+            <input type="number" id="mol_conc" placeholder="blank to solve" min="0" step="any" oninput="calcMolarity()">
+            <select id="mol_conc_unit" onchange="calcMolarity()">
+              <option>M</option><option selected>mM</option><option>µM</option><option>nM</option>
+            </select>
+          </div>
+        </div>
+        <div id="mol_result" class="result-box" style="display:none"></div>
+        <div id="mol_mw_hint" style="display:none;margin-top:10px">
+          <div style="font-weight:700;font-size:.82rem;color:var(--muted);margin-bottom:6px">Common Molecular Weights — click to fill</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px" id="mw_badges_wrap"></div>
+        </div>
+        <div class="formula-note">c (M) = mass(g) / [MW × vol(L)] &nbsp;|&nbsp; mass = c × MW × vol &nbsp;|&nbsp; vol = mass / [c × MW]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 4. BUFFER PREP ===== -->
+  <div id="tab-buffer" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><span class="icon">🧂</span>Buffer / Solution Prep Assistant</div>
+      <div class="card-body">
+        <div class="grid2" style="margin-bottom:16px">
+          <div class="field">
+            <label>Buffer Name (optional)</label>
+            <input type="text" id="buf_name" placeholder="e.g. 1× PBS">
+          </div>
+          <div class="field">
+            <label>Final Volume to Prepare</label>
+            <div class="unit-row">
+              <input type="number" id="buf_vol" placeholder="e.g. 500" min="0" step="any" oninput="calcBuffer()">
+              <select id="buf_vol_unit" onchange="calcBuffer()">
+                <option>L</option><option selected>mL</option><option>µL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <strong style="font-size:.9rem">Components</strong>
+          <button class="btn-secondary btn-sm" onclick="addBufRow()">+ Add Component</button>
+          <button class="btn-secondary btn-sm" onclick="loadPBSPreset()">Load 1× PBS</button>
+          <button class="btn-secondary btn-sm" onclick="loadTBSPreset()">Load 1× TBS</button>
+          <button class="btn-secondary btn-sm" onclick="loadHEPESPreset()">Load HEPES Buffer</button>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table id="buf_table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>MW (g/mol)</th>
+                <th>Stock / Purity</th>
+                <th>Stock Unit</th>
+                <th>Final Conc.</th>
+                <th>Final Unit</th>
+                <th>→ Add</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="buf_tbody"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="calcBuffer()">Calculate</button>
+          <button class="btn-secondary" onclick="clearBuffer()">Clear All</button>
+        </div>
+        <div id="buf_result" style="margin-top:14px;display:none"></div>
+        <div class="hint" style="margin-top:8px">Liquid stock: M / mM / µM / nM &nbsp;|&nbsp; Solid: select <strong>solid</strong> to get mass to weigh.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5. STOCK DILUTION SERIES ===== -->
+  <div id="tab-stockdil" class="tab-panel">
+    <div class="card">
+      <div class="card-head"><span class="icon">📦</span>Stock Dilution Series Planner</div>
+      <div class="card-body">
+        <div class="grid3">
+          <div class="field">
+            <label>Stock Concentration</label>
+            <div class="unit-row">
+              <input type="number" id="sd_stock" placeholder="e.g. 10" min="0" step="any" oninput="calcSerialDilution()">
+              <select id="sd_stock_unit" onchange="calcSerialDilution()">
+                <option>M</option><option>mM</option><option selected>µM</option><option>nM</option><option>pM</option>
+                <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Dilution Mode</label>
+            <select id="sd_mode" onchange="toggleSerialMode()">
+              <option value="serial">Serial (equal fold)</option>
+              <option value="custom">Custom concentrations</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Final Volume per Point</label>
+            <div class="unit-row">
+              <input type="number" id="sd_finvol" placeholder="e.g. 100" min="0" step="any" oninput="calcSerialDilution()">
+              <select id="sd_finvol_unit" onchange="calcSerialDilution()">
+                <option>mL</option><option selected>µL</option><option>nL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="sd_serial_opts">
+          <div class="grid3">
+            <div class="field">
+              <label>Fold Dilution (e.g. 3 = 1:3)</label>
+              <input type="number" id="sd_fold" placeholder="e.g. 3" min="1.01" step="any" oninput="calcSerialDilution()">
+            </div>
+            <div class="field">
+              <label>Number of Points</label>
+              <input type="number" id="sd_npts" placeholder="e.g. 8" min="1" max="24" value="8" oninput="calcSerialDilution()">
+            </div>
+            <div class="field">
+              <label>Include 0 (blank) point?</label>
+              <select id="sd_blank" onchange="calcSerialDilution()">
+                <option value="yes">Yes</option><option value="no">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="sd_custom_opts" style="display:none">
+          <div class="field">
+            <label>Desired concentrations (comma-separated, same unit as stock)</label>
+            <input type="text" id="sd_custom_vals" placeholder="e.g. 1000, 300, 100, 30, 10, 3, 1, 0" oninput="calcSerialDilution()">
+          </div>
+        </div>
+        <div id="sd_result" style="margin-top:10px;overflow-x:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 6. UNIT CONVERTER ===== -->
+  <div id="tab-unit" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><span class="icon">📐</span>Concentration Converter</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Value</label>
+            <input type="number" id="uc_val" placeholder="e.g. 5" step="any" oninput="calcUnitConc()">
+          </div>
+          <div class="field">
+            <label>From</label>
+            <select id="uc_from" onchange="calcUnitConc()">
+              <option value="1e0">M (mol/L)</option>
+              <option value="1e-3">mM</option>
+              <option value="1e-6" selected>µM</option>
+              <option value="1e-9">nM</option>
+              <option value="1e-12">pM</option>
+              <option value="1e-15">fM</option>
+            </select>
+          </div>
+          <div id="uc_result" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">📏</span>Volume Converter</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Value</label>
+            <input type="number" id="uv_val" placeholder="e.g. 500" step="any" oninput="calcUnitVol()">
+          </div>
+          <div class="field">
+            <label>From</label>
+            <select id="uv_from" onchange="calcUnitVol()">
+              <option value="1e0">L</option>
+              <option value="1e-3" selected>mL</option>
+              <option value="1e-6">µL</option>
+              <option value="1e-9">nL</option>
+              <option value="1e-12">pL</option>
+            </select>
+          </div>
+          <div id="uv_result" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">⚖️</span>Mass Converter</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Value</label>
+            <input type="number" id="um_val" placeholder="e.g. 10" step="any" oninput="calcUnitMass()">
+          </div>
+          <div class="field">
+            <label>From</label>
+            <select id="um_from" onchange="calcUnitMass()">
+              <option value="1e3">kg</option>
+              <option value="1e0">g</option>
+              <option value="1e-3" selected>mg</option>
+              <option value="1e-6">µg</option>
+              <option value="1e-9">ng</option>
+              <option value="1e-12">pg</option>
+            </select>
+          </div>
+          <div id="um_result" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">🌡️</span>Temperature Converter</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Value</label>
+            <input type="number" id="ut_val" placeholder="e.g. 37" step="any" oninput="calcUnitTemp()">
+          </div>
+          <div class="field">
+            <label>From</label>
+            <select id="ut_from" onchange="calcUnitTemp()">
+              <option value="C" selected>°C</option>
+              <option value="F">°F</option>
+              <option value="K">K</option>
+            </select>
+          </div>
+          <div id="ut_result" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 7. CELL & PROTEIN ===== -->
+  <div id="tab-cell" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><span class="icon">🦠</span>Cell Seeding Calculator</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Cell Count from Hemocytometer (cells/mL)</label>
+            <input type="number" id="cs_count" placeholder="e.g. 2.5e6" min="0" step="any" oninput="calcCellSeeding()">
+          </div>
+          <div class="field">
+            <label>Desired Seeding Density</label>
+            <div class="unit-row">
+              <input type="number" id="cs_density" placeholder="e.g. 50000" min="0" step="any" oninput="calcCellSeeding()">
+              <select id="cs_density_unit" onchange="calcCellSeeding()">
+                <option value="cm2">cells/cm²</option>
+                <option value="well">cells/well</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Vessel / Format</label>
+            <select id="cs_vessel" onchange="calcCellSeeding()">
+              <option value="9.6">6-well (9.6 cm²/well)</option>
+              <option value="3.5">12-well (3.5 cm²/well)</option>
+              <option value="2.0">24-well (2.0 cm²/well)</option>
+              <option value="0.32">96-well (0.32 cm²/well)</option>
+              <option value="0.056">384-well (0.056 cm²/well)</option>
+              <option value="55">T-25 flask (25 cm²)</option>
+              <option value="75">T-75 flask (75 cm²)</option>
+              <option value="175">T-175 flask (175 cm²)</option>
+              <option value="custom">Custom area (cm²)</option>
+            </select>
+          </div>
+          <div class="field" id="cs_custom_wrap" style="display:none">
+            <label>Custom Area (cm²)</label>
+            <input type="number" id="cs_custom_area" placeholder="e.g. 10" min="0" step="any" oninput="calcCellSeeding()">
+          </div>
+          <div class="field">
+            <label>Number of Wells / Flasks</label>
+            <input type="number" id="cs_wells" value="1" min="1" oninput="calcCellSeeding()">
+          </div>
+          <div class="field">
+            <label>Volume of medium per well</label>
+            <div class="unit-row">
+              <input type="number" id="cs_medvol" placeholder="e.g. 2" min="0" step="any" oninput="calcCellSeeding()">
+              <select id="cs_medvol_unit" onchange="calcCellSeeding()">
+                <option selected>mL</option><option>µL</option>
+              </select>
+            </div>
+          </div>
+          <div id="cs_result" class="result-box" style="display:none"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">🧬</span>Protein Concentration from Absorbance (Beer-Lambert)</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Absorbance (A)</label>
+            <input type="number" id="abs_a" placeholder="e.g. 0.65" min="0" step="any" oninput="calcBeerLambert()">
+          </div>
+          <div class="field">
+            <label>Molar Extinction Coefficient (ε, M⁻¹cm⁻¹)</label>
+            <input type="number" id="abs_eps" placeholder="e.g. 43824 for IgG" min="0" step="any" oninput="calcBeerLambert()">
+            <div class="hint">IgG ≈ 43,824 | BSA ≈ 43,824 | GFP ≈ 55,000 | Generic protein A280: use 1.0 if unknown (mg/mL)</div>
+          </div>
+          <div class="field">
+            <label>Path Length (cm)</label>
+            <input type="number" id="abs_l" placeholder="1" value="1" min="0" step="any" oninput="calcBeerLambert()">
+          </div>
+          <div class="field">
+            <label>Molecular Weight (g/mol) — for µM/µg conversion</label>
+            <input type="number" id="abs_mw" placeholder="e.g. 150000 (IgG)" min="0" step="any" oninput="calcBeerLambert()">
+          </div>
+          <div id="abs_result" class="result-box" style="display:none"></div>
+          <div class="formula-note">A = ε × c × l → c (M) = A / (ε × l)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">💊</span>Drug / Compound Dosing</div>
+        <div class="card-body">
+          <div class="field">
+            <label>Stock concentration</label>
+            <div class="unit-row">
+              <input type="number" id="dd_stock" placeholder="e.g. 10" min="0" step="any" oninput="calcDrugDose()">
+              <select id="dd_stock_unit" onchange="calcDrugDose()">
+                <option>M</option><option selected>mM</option><option>µM</option><option>nM</option>
+                <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Desired working concentration</label>
+            <div class="unit-row">
+              <input type="number" id="dd_work" placeholder="e.g. 10" min="0" step="any" oninput="calcDrugDose()">
+              <select id="dd_work_unit" onchange="calcDrugDose()">
+                <option>M</option><option>mM</option><option selected>µM</option><option>nM</option>
+                <option>mg/mL</option><option>µg/mL</option><option>ng/mL</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Total assay volume</label>
+            <div class="unit-row">
+              <input type="number" id="dd_vol" placeholder="e.g. 200" min="0" step="any" oninput="calcDrugDose()">
+              <select id="dd_vol_unit" onchange="calcDrugDose()">
+                <option>mL</option><option selected>µL</option><option>nL</option>
+              </select>
+            </div>
+          </div>
+          <div id="dd_result" class="result-box" style="display:none"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="icon">🔬</span>Hemocytometer Cell Count</div>
+        <div class="card-body">
+          <p class="hint" style="margin-bottom:10px">Average count from 4 corner squares.</p>
+          <div class="grid2">
+            <div class="field">
+              <label>Cells in Square 1</label>
+              <input type="number" id="hc1" placeholder="0" min="0" oninput="calcHemo()">
+            </div>
+            <div class="field">
+              <label>Cells in Square 2</label>
+              <input type="number" id="hc2" placeholder="0" min="0" oninput="calcHemo()">
+            </div>
+            <div class="field">
+              <label>Cells in Square 3</label>
+              <input type="number" id="hc3" placeholder="0" min="0" oninput="calcHemo()">
+            </div>
+            <div class="field">
+              <label>Cells in Square 4</label>
+              <input type="number" id="hc4" placeholder="0" min="0" oninput="calcHemo()">
+            </div>
+          </div>
+          <div class="field">
+            <label>Dilution Factor (e.g. 2 if mixed 1:1 with trypan blue)</label>
+            <input type="number" id="hc_dil" value="2" min="1" step="any" oninput="calcHemo()">
+          </div>
+          <div id="hc_result" class="result-box" style="display:none"></div>
+          <div class="formula-note">cells/mL = (average count per square) × 10⁴ × dilution factor</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="copyright-fixed">Copyright &copy; 2026 Lin. All rights reserved.</div>
+
+<script>
+// ==================== UTILITIES ====================
+
+const CONC_FACTORS = { M:1, mM:1e-3, µM:1e-6, nM:1e-9, pM:1e-12, fM:1e-15 };
+const VOL_FACTORS  = { L:1, mL:1e-3, µL:1e-6, nL:1e-9, pL:1e-12 };
+const MASS_FACTORS = { kg:1e3, g:1, mg:1e-3, µg:1e-6, ng:1e-9, pg:1e-12 };
+
+function toBase(val, unit, map){ return val * (map[unit]||1); }
+function fromBase(val, unit, map){ return val / (map[unit]||1); }
+
+function fmtNum(n, sig=4){
+  if(!isFinite(n)) return '?';
+  if(n===0) return '0';
+  const abs=Math.abs(n);
+  if(abs>=0.001 && abs<1e7) return parseFloat(n.toPrecision(sig)).toString();
+  return n.toExponential(sig-1);
+}
+
+function fmtConc(molarVal){
+  const abs=Math.abs(molarVal);
+  if(abs===0) return '0 M';
+  if(abs>=0.1) return fmtNum(molarVal)+' M';
+  if(abs>=1e-4) return fmtNum(molarVal*1e3)+' mM';
+  if(abs>=1e-7) return fmtNum(molarVal*1e6)+' µM';
+  if(abs>=1e-10) return fmtNum(molarVal*1e9)+' nM';
+  if(abs>=1e-13) return fmtNum(molarVal*1e12)+' pM';
+  return fmtNum(molarVal*1e15)+' fM';
+}
+
+function fmtVol(liters){
+  const abs=Math.abs(liters);
+  if(abs===0) return '0 L';
+  if(abs>=0.1) return fmtNum(liters)+' L';
+  if(abs>=1e-4) return fmtNum(liters*1e3)+' mL';
+  if(abs>=1e-7) return fmtNum(liters*1e6)+' µL';
+  return fmtNum(liters*1e9)+' nL';
+}
+
+function fmtMass(grams){
+  const abs=Math.abs(grams);
+  if(abs===0) return '0 g';
+  if(abs>=1) return fmtNum(grams)+' g';
+  if(abs>=1e-3) return fmtNum(grams*1e3)+' mg';
+  if(abs>=1e-6) return fmtNum(grams*1e6)+' µg';
+  if(abs>=1e-9) return fmtNum(grams*1e9)+' ng';
+  return fmtNum(grams*1e12)+' pg';
+}
+
+function showResult(id, html, type=''){
+  const el=document.getElementById(id);
+  el.style.display='';
+  el.className='result-box'+(type?' result-'+type:'');
+  el.innerHTML=html;
+}
+
+function isOk(v){ return typeof v==='number' && isFinite(v) && v>0; }
+
+// ==================== TABS ====================
+function switchTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ==================== 1. DILUTION ====================
+let _dilMode='conc';
+function setDilMode(m){
+  _dilMode=m;
+  document.getElementById('dil_conc_mode').style.display=m==='conc'?'':'none';
+  document.getElementById('dil_df_mode').style.display=m==='df'?'':'none';
+  document.getElementById('dilmode_conc').className=m==='conc'?'btn-primary btn-sm':'btn-secondary btn-sm';
+  document.getElementById('dilmode_df').className=m==='df'?'btn-primary btn-sm':'btn-secondary btn-sm';
+  document.getElementById('dil_result').style.display='none';
+}
+
+function concToBase(val, unit){
+  const m=CONC_FACTORS[unit];
+  if(m) return val*m;
+  const massMap={'mg/mL':1e-3,'µg/mL':1e-6,'ng/mL':1e-9};
+  if(massMap[unit]) return val*massMap[unit];
+  return val;
+}
+
+function calcDilution(){
+  const c1=parseFloat(document.getElementById('dil_c1').value);
+  const c2=parseFloat(document.getElementById('dil_c2').value);
+  const u1=document.getElementById('dil_c1_unit').value;
+  const u2=document.getElementById('dil_c2_unit').value;
+  if(![c1,c2].every(x=>isFinite(x)&&x>0)){
+    document.getElementById('dil_result').style.display='none'; return;
+  }
+  const c1b=concToBase(c1,u1);
+  const c2b=concToBase(c2,u2);
+  if(c2b>c1b){ showResult('dil_result','C₂ must be ≤ C₁','err'); return; }
+  const df=c1b/c2b;
+  const ratio_parts=bestRatio(df);
+  showResult('dil_result',`
+    <div class="result-title">Dilution Factor</div>
+    <div class="result-value">1 : ${fmtNum(df,4)}</div>
+    <div class="result-sub">${fmtNum(c1,4)} ${u1} → ${fmtNum(c2,4)} ${u2}</div>
+    <div class="result-sub" style="margin-top:4px">e.g. add <strong>1 part</strong> stock to <strong>${fmtNum(df-1,4)} parts</strong> diluent</div>
+  `);
+}
+function bestRatio(df){
+  // returns string like "1:10" or just df for non-integer
+  const rounded=Math.round(df);
+  return Math.abs(df-rounded)<0.01?`1:${rounded}`:`1:${fmtNum(df,4)}`;
+}
+
+function calcDilutionDF(){
+  const c1=parseFloat(document.getElementById('dil_df_c1').value);
+  const df=parseFloat(document.getElementById('dil_df_factor').value);
+  const v2=parseFloat(document.getElementById('dil_df_v2').value);
+  const u1=document.getElementById('dil_df_c1_unit').value;
+  const uv=document.getElementById('dil_df_v2_unit').value;
+  if(![c1,df,v2].every(x=>isFinite(x)&&x>0)||df<=1){
+    document.getElementById('dil_result').style.display='none'; return;
+  }
+  const c2_raw=c1/df;
+  const v2L=toBase(v2,uv,VOL_FACTORS);
+  const c1b=concToBase(c1,u1);
+  const c2b=c1b/df;
+  const v1L=c2b*v2L/c1b;
+  const dilL=v2L-v1L;
+  showResult('dil_result',`
+    <div class="result-title">DF Mode Result</div>
+    <div class="result-value">C₂ = ${fmtNum(c2_raw,4)} ${u1}</div>
+    <div class="result-sub">Add <strong>${fmtVol(v1L)}</strong> of stock + <strong>${fmtVol(dilL)}</strong> diluent → ${fmtVol(v2L)} total</div>
+    <div class="result-sub">Dilution factor: 1:${fmtNum(df,3)}</div>
+  `);
+}
+
+function calcDFTable(){
+  const start=parseFloat(document.getElementById('df_start').value);
+  const factor=parseFloat(document.getElementById('df_factor').value);
+  const steps=parseInt(document.getElementById('df_steps').value)||0;
+  const unit=document.getElementById('df_start_unit').value;
+  const wellvol=parseFloat(document.getElementById('df_wellvol').value);
+  const wellvolU=document.getElementById('df_wellvol_unit').value;
+  const wrap=document.getElementById('df_table_wrap');
+  if(!isFinite(start)||start<=0||!isFinite(factor)||factor<=1||steps<1){wrap.innerHTML='';return;}
+  const hasVol=isFinite(wellvol)&&wellvol>0;
+  const wellL=hasVol?toBase(wellvol,wellvolU,VOL_FACTORS):0;
+  const startB=concToBase(start,unit);
+  let header=`<thead><tr><th>Step</th><th>Dilution</th><th class="num-cell">Concentration</th>${hasVol?'<th class="num-cell">Stock to add</th><th class="num-cell">Diluent to add</th>':''}</tr></thead>`;
+  let rows='';
+  for(let i=0;i<steps;i++){
+    const c=start/Math.pow(factor,i);
+    const cB=startB/Math.pow(factor,i);
+    let volCols='';
+    if(hasVol){
+      const v1L=cB*wellL/startB;
+      const dilL=wellL-v1L;
+      volCols=`<td class="num-cell">${fmtVol(v1L)}</td><td class="num-cell">${fmtVol(dilL)}</td>`;
+    }
+    rows+=`<tr><td>${i+1}</td><td>1:${fmtNum(Math.pow(factor,i),3)}</td><td class="num-cell">${fmtNum(c,4)} ${unit}</td>${volCols}</tr>`;
+  }
+  wrap.innerHTML=`<table>${header}<tbody>${rows}</tbody></table>`;
+}
+
+// ==================== 2. C1V1=C2V2 ====================
+function calcC1V1(){
+  const fields=[
+    {id:'cv_c1',uid:'cv_c1u',map:CONC_FACTORS,isMass:false,isConc:true},
+    {id:'cv_v1',uid:'cv_v1u',map:VOL_FACTORS,isMass:false,isConc:false},
+    {id:'cv_c2',uid:'cv_c2u',map:CONC_FACTORS,isMass:false,isConc:true},
+    {id:'cv_v2',uid:'cv_v2u',map:VOL_FACTORS,isMass:false,isConc:false},
+  ];
+  const vals=fields.map(f=>({raw:document.getElementById(f.id).value,unit:document.getElementById(f.uid).value,map:f.map,isConc:f.isConc}));
+  const blanks=vals.filter(v=>v.raw==='');
+  if(blanks.length!==1){
+    if(blanks.length>1) document.getElementById('cv_result').style.display='none';
+    else showResult('cv_result','Leave exactly one field blank to solve for it.','err');
+    return;
+  }
+  // Convert all filled values to base units (base conc = M for molar, base vol = L)
+  const toB=(v)=>{
+    const n=parseFloat(v.raw);
+    if(v.isConc) return concToBase(n,v.unit);
+    return toBase(n,v.unit,VOL_FACTORS);
+  };
+  const [C1,V1,C2,V2]=vals;
+  const labels=['C₁','V₁','C₂','V₂'];
+  const blankIdx=vals.findIndex(v=>v.raw==='');
+  const filled=vals.filter((_,i)=>i!==blankIdx).map(toB);
+  if(!filled.every(x=>isFinite(x)&&x>0)){ showResult('cv_result','All filled values must be positive.','err'); return; }
+  const [a,b,c]=filled; // three filled values in order (skipping blank)
+  // C1*V1=C2*V2 -> solve blank
+  // Order: [C1,V1,C2,V2]; product of C*V pairs:
+  // If blank=0(C1): C1=C2*V2/V1 -> filled = [V1,C2,V2]
+  // If blank=1(V1): V1=C2*V2/C1 -> filled = [C1,C2,V2]
+  // If blank=2(C2): C2=C1*V1/V2 -> filled = [C1,V1,V2]
+  // If blank=3(V2): V2=C1*V1/C2 -> filled = [C1,V1,C2]
+  const solveMap=[[2,1,0],[2,1,0],[0,1,2],[0,1,2]]; // numerator indices (within filled), denominator index
+  // Simpler: just compute directly:
+  let resBase;
+  if(blankIdx===0) resBase=toB(C2)*toB(V2)/toB(V1);
+  else if(blankIdx===1) resBase=toB(C2)*toB(V2)/toB(C1);
+  else if(blankIdx===2) resBase=toB(C1)*toB(V1)/toB(V2);
+  else resBase=toB(C1)*toB(V1)/toB(C2);
+  if(!isFinite(resBase)||resBase<=0){ showResult('cv_result','Invalid result — check inputs.','err'); return; }
+  const blank=vals[blankIdx];
+  // Convert result back to blank's selected unit
+  const resInUnit = blank.isConc ? resBase/(concToBase(1,blank.unit)||1) : fromBase(resBase,blank.unit,VOL_FACTORS);
+  // Also show as auto-scaled
+  const resFmt = blank.isConc ? fmtConc(resBase) : fmtVol(resBase);
+  showResult('cv_result',`<div class="result-title">Solved: ${labels[blankIdx]}</div>
+    <div class="result-value">${fmtNum(resInUnit,5)} ${blank.unit}</div>
+    <div class="result-sub">= ${resFmt}</div>`);
+}
+
+// ==================== 3. MASS ↔ MOLARITY ====================
+const COMMON_MW=[
+  {name:'NaCl',mw:58.44},{name:'KCl',mw:74.55},{name:'Na₂HPO₄',mw:141.96},
+  {name:'KH₂PO₄',mw:136.09},{name:'Glucose',mw:180.16},{name:'HEPES',mw:238.3},
+  {name:'Tris base',mw:121.14},{name:'EDTA·Na₂',mw:372.24},{name:'Glycine',mw:75.03},
+  {name:'SDS',mw:288.37},{name:'DTT',mw:154.25},{name:'β-ME',mw:78.13},
+  {name:'MgCl₂',mw:95.21},{name:'CaCl₂',mw:110.98},{name:'Sucrose',mw:342.3},
+  {name:'BSA',mw:66430},{name:'IgG',mw:150000},{name:'Insulin',mw:5808},
+  {name:'ATP',mw:551.05},{name:'NAD⁺',mw:663.43},{name:'Puromycin',mw:471.52},
+  {name:'Hygromycin B',mw:527.52},{name:'G418',mw:692.7},{name:'Blasticidin',mw:422.9},
+  {name:'TNFα (monomer)',mw:17357},{name:'TNFα (trimer)',mw:51000},
+];
+
+function showMWHint(){
+  const d=document.getElementById('mol_mw_hint');
+  d.style.display=d.style.display==='none'?'':'none';
+  if(d.style.display!=='none'){
+    document.getElementById('mw_badges_wrap').innerHTML=COMMON_MW.map(m=>
+      `<span class="mw-badge" onclick="setMW(${m.mw})">${m.name} ${m.mw}</span>`
+    ).join('');
+  }
+}
+function setMW(v){ document.getElementById('mol_mw').value=v; calcMolarity(); }
+
+function calcMolarity(){
+  const mw=parseFloat(document.getElementById('mol_mw').value);
+  if(!isFinite(mw)||mw<=0){ document.getElementById('mol_result').style.display='none'; return; }
+  const massV=document.getElementById('mol_mass').value;
+  const volV=document.getElementById('mol_vol').value;
+  const concV=document.getElementById('mol_conc').value;
+  const massU=document.getElementById('mol_mass_unit').value;
+  const volU=document.getElementById('mol_vol_unit').value;
+  const concU=document.getElementById('mol_conc_unit').value;
+  const blanks=[massV,volV,concV].filter(x=>x==='').length;
+  if(blanks!==1){
+    if(blanks>1) document.getElementById('mol_result').style.display='none';
+    else showResult('mol_result','MW required + leave exactly one of mass/volume/concentration blank.','err');
+    return;
+  }
+  const mass=parseFloat(massV), vol=parseFloat(volV), conc=parseFloat(concV);
+  const massG=isFinite(mass)?toBase(mass,massU,MASS_FACTORS):null;
+  const volL=isFinite(vol)?toBase(vol,volU,VOL_FACTORS):null;
+  const concM=isFinite(conc)?toBase(conc,concU,CONC_FACTORS):null;
+  if(massG===null){
+    // solve mass = conc * MW * vol
+    if(!isFinite(concM*mw*volL)){ document.getElementById('mol_result').style.display='none'; return; }
+    const g=concM*mw*volL;
+    showResult('mol_result',`<div class="result-title">Solved: Mass to weigh</div>
+      <div class="result-value">${fmtMass(g)}</div>
+      <div class="result-sub">Dissolve in ${fmtVol(volL)} to get ${fmtConc(concM)}</div>`);
+  } else if(volL===null){
+    // solve vol = mass / (conc * MW)
+    if(!isFinite(massG/(concM*mw))||concM*mw<=0){ document.getElementById('mol_result').style.display='none'; return; }
+    const l=massG/(concM*mw);
+    showResult('mol_result',`<div class="result-title">Solved: Volume needed</div>
+      <div class="result-value">${fmtVol(l)}</div>
+      <div class="result-sub">${fmtMass(massG)} of compound dissolved to get ${fmtConc(concM)}</div>`);
+  } else {
+    // solve conc = mass / (MW * vol)
+    if(!isFinite(massG/(mw*volL))||mw*volL<=0){ document.getElementById('mol_result').style.display='none'; return; }
+    const m=massG/(mw*volL);
+    showResult('mol_result',`<div class="result-title">Solved: Molar Concentration</div>
+      <div class="result-value">${fmtConc(m)}</div>
+      <div class="result-sub">${fmtMass(massG)} in ${fmtVol(volL)} with MW=${mw} g/mol</div>
+      <div class="result-sub">= ${fmtNum(m,5)} M</div>`);
+  }
+}
+
+// ==================== 4. BUFFER PREP ====================
+let bufRows=[];
+let bufRowId=0;
+
+function addBufRow(name='',mw='',stock='',stockUnit='mM',finalConc='',finalUnit='mM'){
+  const id=bufRowId++;
+  bufRows.push({id,name,mw,stock,stockUnit,finalConc,finalUnit});
+  renderBufTable();
+}
+
+function renderBufTable(){
+  const tbody=document.getElementById('buf_tbody');
+  tbody.innerHTML='';
+  bufRows.forEach((row,i)=>{
+    const tr=document.createElement('tr');
+    const stockUnits=['M','mM','µM','nM','%','solid'].map(u=>`<option${u===row.stockUnit?' selected':''}>${u}</option>`).join('');
+    const finalUnits=['M','mM','µM','nM','%','x'].map(u=>`<option${u===row.finalUnit?' selected':''}>${u}</option>`).join('');
+    tr.innerHTML=`
+      <td><input type="text" value="${row.name}" placeholder="e.g. NaCl" onchange="bufRows[${i}].name=this.value;calcBuffer()"></td>
+      <td><input type="number" value="${row.mw}" placeholder="optional" min="0" step="any" onchange="bufRows[${i}].mw=this.value;calcBuffer()" style="width:80px"></td>
+      <td><input type="number" value="${row.stock}" placeholder="stock conc" min="0" step="any" onchange="bufRows[${i}].stock=this.value;calcBuffer()" style="width:80px"></td>
+      <td><select onchange="bufRows[${i}].stockUnit=this.value;calcBuffer()">${stockUnits}</select></td>
+      <td><input type="number" value="${row.finalConc}" placeholder="final conc" min="0" step="any" onchange="bufRows[${i}].finalConc=this.value;calcBuffer()" style="width:80px"></td>
+      <td><select onchange="bufRows[${i}].finalUnit=this.value;calcBuffer()">${finalUnits}</select></td>
+      <td id="buf_add_${row.id}" class="num-cell" style="font-weight:700;min-width:90px">—</td>
+      <td><button class="btn-danger btn-sm" onclick="removeBufRow(${i})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function removeBufRow(i){ bufRows.splice(i,1); renderBufTable(); calcBuffer(); }
+
+function clearBuffer(){ bufRows=[]; bufRowId=0; renderBufTable(); document.getElementById('buf_result').style.display='none'; }
+
+function loadPBSPreset(){
+  clearBuffer();
+  [
+    {name:'NaCl',mw:58.44,stock:'solid',stockUnit:'solid',finalConc:'137',finalUnit:'mM'},
+    {name:'KCl',mw:74.55,stock:'solid',stockUnit:'solid',finalConc:'2.7',finalUnit:'mM'},
+    {name:'Na₂HPO₄',mw:141.96,stock:'solid',stockUnit:'solid',finalConc:'10',finalUnit:'mM'},
+    {name:'KH₂PO₄',mw:136.09,stock:'solid',stockUnit:'solid',finalConc:'1.8',finalUnit:'mM'},
+  ].forEach(r=>addBufRow(r.name,r.mw,r.stock,r.stockUnit,r.finalConc,r.finalUnit));
+  calcBuffer();
+}
+
+function loadTBSPreset(){
+  clearBuffer();
+  [
+    {name:'Tris base',mw:121.14,stock:'solid',stockUnit:'solid',finalConc:'25',finalUnit:'mM'},
+    {name:'NaCl',mw:58.44,stock:'solid',stockUnit:'solid',finalConc:'150',finalUnit:'mM'},
+  ].forEach(r=>addBufRow(r.name,r.mw,r.stock,r.stockUnit,r.finalConc,r.finalUnit));
+  calcBuffer();
+}
+
+function loadHEPESPreset(){
+  clearBuffer();
+  [
+    {name:'HEPES',mw:238.3,stock:'solid',stockUnit:'solid',finalConc:'25',finalUnit:'mM'},
+    {name:'NaCl',mw:58.44,stock:'solid',stockUnit:'solid',finalConc:'150',finalUnit:'mM'},
+    {name:'MgCl₂',mw:95.21,stock:'solid',stockUnit:'solid',finalConc:'2',finalUnit:'mM'},
+    {name:'EDTA·Na₂',mw:372.24,stock:'solid',stockUnit:'solid',finalConc:'0.5',finalUnit:'mM'},
+  ].forEach(r=>addBufRow(r.name,r.mw,r.stock,r.stockUnit,r.finalConc,r.finalUnit));
+  calcBuffer();
+}
+
+function calcBuffer(){
+  if(bufRows.length===0){ document.getElementById('buf_result').style.display='none'; return; }
+  const vol=parseFloat(document.getElementById('buf_vol').value);
+  const volU=document.getElementById('buf_vol_unit').value;
+  const bufName=document.getElementById('buf_name').value||'Buffer';
+  if(!isFinite(vol)||vol<=0){ document.getElementById('buf_result').style.display='none'; return; }
+  const volL=toBase(vol,volU,VOL_FACTORS);
+
+  let resultRows='';
+  bufRows.forEach((row,i)=>{
+    const stock=parseFloat(row.stock);
+    const fc=parseFloat(row.finalConc);
+    const mw=parseFloat(row.mw);
+    let addText='—', addNote='';
+
+    if(isFinite(fc)&&fc>0){
+      if(row.stockUnit==='solid'){
+        // Need mw to calc mass
+        if(isFinite(mw)&&mw>0){
+          const fcM=toBase(fc,row.finalUnit,CONC_FACTORS);
+          const massG=fcM*mw*volL;
+          addText=fmtMass(massG);
+          addNote='weigh';
+        } else { addText='Need MW'; }
+      } else {
+        const fcBase=toBase(fc,row.finalUnit,CONC_FACTORS);
+        const stBase=toBase(stock,row.stockUnit,CONC_FACTORS);
+        if(isFinite(stBase)&&stBase>0){
+          const v1L=fcBase*volL/stBase;
+          addText=fmtVol(v1L);
+          addNote='add';
+          if(v1L>volL){ addText='Error: V₁>V₂'; }
+        }
+      }
+    }
+
+    // Update cell in table
+    const cell=document.getElementById(`buf_add_${row.id}`);
+    if(cell) cell.textContent=addText;
+
+    resultRows+=`<tr>
+      <td>${row.name||'—'}</td>
+      <td>${row.finalConc} ${row.finalUnit}</td>
+      <td class="num-cell"><strong>${addText}</strong>${addNote?' <span style="font-size:.75rem;color:var(--muted)">('+addNote+')</span>':''}</td>
+    </tr>`;
+  });
+
+  const resEl=document.getElementById('buf_result');
+  resEl.style.display='';
+  resEl.innerHTML=`
+    <div class="card">
+      <div class="card-head" style="background:#f0fdf6;border-color:#a7dfbe"><span class="icon">✅</span>${bufName} — ${fmtVol(volL)} recipe</div>
+      <div class="card-body" style="padding:12px">
+        <table class="buf-result-table">
+          <thead><tr><th>Component</th><th>Final Conc.</th><th>Amount to Add</th></tr></thead>
+          <tbody>${resultRows}</tbody>
+        </table>
+        <div class="hint" style="margin-top:8px">Add to ~80% final volume of water, adjust pH if needed, then top up to ${fmtVol(volL)}.</div>
+      </div>
+    </div>`;
+}
+
+// ==================== 5. STOCK DILUTION SERIES ====================
+function toggleSerialMode(){
+  const mode=document.getElementById('sd_mode').value;
+  document.getElementById('sd_serial_opts').style.display=mode==='serial'?'':'none';
+  document.getElementById('sd_custom_opts').style.display=mode==='custom'?'':'none';
+  calcSerialDilution();
+}
+
+function calcSerialDilution(){
+  const stock=parseFloat(document.getElementById('sd_stock').value);
+  const stockU=document.getElementById('sd_stock_unit').value;
+  const finvol=parseFloat(document.getElementById('sd_finvol').value);
+  const finvolU=document.getElementById('sd_finvol_unit').value;
+  const mode=document.getElementById('sd_mode').value;
+  const res=document.getElementById('sd_result');
+  if(!isFinite(stock)||stock<=0||!isFinite(finvol)||finvol<=0){ res.innerHTML=''; return; }
+
+  const stockBase=toBase(stock,stockU,CONC_FACTORS);
+  const finvolL=toBase(finvol,finvolU,VOL_FACTORS);
+
+  let points=[];
+  if(mode==='serial'){
+    const fold=parseFloat(document.getElementById('sd_fold').value);
+    const npts=parseInt(document.getElementById('sd_npts').value)||0;
+    const blank=document.getElementById('sd_blank').value==='yes';
+    if(!isFinite(fold)||fold<=1||npts<1){ res.innerHTML=''; return; }
+    for(let i=0;i<npts;i++) points.push(stockBase/Math.pow(fold,i));
+    if(blank) points.push(0);
+  } else {
+    const raw=document.getElementById('sd_custom_vals').value;
+    if(!raw.trim()){ res.innerHTML=''; return; }
+    points=raw.split(',').map(x=>toBase(parseFloat(x.trim()),stockU,CONC_FACTORS)).filter(x=>isFinite(x)&&x>=0);
+    if(points.length===0){ res.innerHTML=''; return; }
+  }
+
+  let rows='';
+  points.forEach((c,i)=>{
+    if(c===0){
+      rows+=`<tr><td>${i+1}</td><td>0 (blank)</td><td class="num-cell">0</td><td class="num-cell">${fmtVol(finvolL)}</td><td>Diluent only</td></tr>`;
+      return;
+    }
+    if(c>stockBase){ rows+=`<tr><td>${i+1}</td><td>${fmtConc(c)}</td><td colspan="3" style="color:var(--err)">Exceeds stock concentration</td></tr>`; return; }
+    const v1L=c*finvolL/stockBase;
+    const dilL=finvolL-v1L;
+    const df=stockBase/c;
+    rows+=`<tr>
+      <td>${i+1}</td>
+      <td>${fmtConc(c)}</td>
+      <td class="num-cell">${fmtNum(df,3)}×</td>
+      <td class="num-cell">${fmtVol(v1L)}</td>
+      <td class="num-cell">${fmtVol(dilL)}</td>
+    </tr>`;
+  });
+
+  res.innerHTML=`<table>
+    <thead><tr><th>#</th><th>Concentration</th><th>Dilution Factor</th><th>Stock (add)</th><th>Diluent (add)</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// ==================== 6. UNIT CONVERTERS ====================
+function makeConvTable(val, factor, units, fmtFn){
+  const base=val*factor;
+  return '<table>'+units.map(([u,f])=>`<tr><td style="color:var(--muted);font-size:.82rem;width:60px">${u}</td><td class="num-cell"><strong>${fmtNum(base/f,5)}</strong></td></tr>`).join('')+'</table>';
+}
+
+function calcUnitConc(){
+  const val=parseFloat(document.getElementById('uc_val').value);
+  const f=parseFloat(document.getElementById('uc_from').value);
+  const res=document.getElementById('uc_result');
+  if(!isFinite(val)){res.innerHTML='';return;}
+  const base=val*f;
+  const units=[['M',1],['mM',1e-3],['µM',1e-6],['nM',1e-9],['pM',1e-12],['fM',1e-15]];
+  res.innerHTML='<table>'+units.map(([u,uf])=>`<tr><td style="color:var(--muted);font-size:.82rem;width:60px">${u}</td><td class="num-cell"><strong>${fmtNum(base/uf,5)}</strong></td></tr>`).join('')+'</table>';
+}
+function calcUnitVol(){
+  const val=parseFloat(document.getElementById('uv_val').value);
+  const f=parseFloat(document.getElementById('uv_from').value);
+  const res=document.getElementById('uv_result');
+  if(!isFinite(val)){res.innerHTML='';return;}
+  const base=val*f;
+  const units=[['L',1],['mL',1e-3],['µL',1e-6],['nL',1e-9],['pL',1e-12]];
+  res.innerHTML='<table>'+units.map(([u,uf])=>`<tr><td style="color:var(--muted);font-size:.82rem;width:60px">${u}</td><td class="num-cell"><strong>${fmtNum(base/uf,5)}</strong></td></tr>`).join('')+'</table>';
+}
+function calcUnitMass(){
+  const val=parseFloat(document.getElementById('um_val').value);
+  const f=parseFloat(document.getElementById('um_from').value);
+  const res=document.getElementById('um_result');
+  if(!isFinite(val)){res.innerHTML='';return;}
+  const base=val*f;
+  const units=[['kg',1e3],['g',1],['mg',1e-3],['µg',1e-6],['ng',1e-9],['pg',1e-12]];
+  res.innerHTML='<table>'+units.map(([u,uf])=>`<tr><td style="color:var(--muted);font-size:.82rem;width:60px">${u}</td><td class="num-cell"><strong>${fmtNum(base/uf,5)}</strong></td></tr>`).join('')+'</table>';
+}
+function calcUnitTemp(){
+  const val=parseFloat(document.getElementById('ut_val').value);
+  const from=document.getElementById('ut_from').value;
+  const res=document.getElementById('ut_result');
+  if(!isFinite(val)){res.innerHTML='';return;}
+  let c;
+  if(from==='C') c=val;
+  else if(from==='F') c=(val-32)*5/9;
+  else c=val-273.15;
+  const f=c*9/5+32, k=c+273.15;
+  res.innerHTML=`<table>
+    <tr><td style="color:var(--muted);font-size:.82rem;width:60px">°C</td><td class="num-cell"><strong>${fmtNum(c,5)}</strong></td></tr>
+    <tr><td style="color:var(--muted);font-size:.82rem;width:60px">°F</td><td class="num-cell"><strong>${fmtNum(f,5)}</strong></td></tr>
+    <tr><td style="color:var(--muted);font-size:.82rem;width:60px">K</td><td class="num-cell"><strong>${fmtNum(k,5)}</strong></td></tr>
+  </table>`;
+}
+
+// ==================== 7. CELL & PROTEIN ====================
+document.getElementById('cs_vessel').addEventListener('change',function(){
+  document.getElementById('cs_custom_wrap').style.display=this.value==='custom'?'':'none';
+  calcCellSeeding();
+});
+
+function calcCellSeeding(){
+  const count=parseFloat(document.getElementById('cs_count').value);
+  const density=parseFloat(document.getElementById('cs_density').value);
+  const densityUnit=document.getElementById('cs_density_unit').value; // 'cm2' or 'well'
+  const vesselSel=document.getElementById('cs_vessel');
+  let area=parseFloat(vesselSel.value);
+  if(vesselSel.value==='custom') area=parseFloat(document.getElementById('cs_custom_area').value);
+  const wells=parseInt(document.getElementById('cs_wells').value)||1;
+  const medvol=parseFloat(document.getElementById('cs_medvol').value);
+  const medvolU=document.getElementById('cs_medvol_unit').value;
+  // When density is cells/well, area not needed for calculation
+  const needArea=densityUnit==='cm2';
+  if(!isFinite(count)||count<=0||!isFinite(density)||density<=0){ document.getElementById('cs_result').style.display='none'; return; }
+  if(needArea&&(!isFinite(area)||area<=0)){ document.getElementById('cs_result').style.display='none'; return; }
+  const cellsNeededPerWell=needArea?(density*area):density;
+  const totalCells=cellsNeededPerWell*wells;
+  const volPerWell=cellsNeededPerWell/count; // mL
+  const totalVol=volPerWell*wells;
+  const medL=isFinite(medvol)&&medvol>0?toBase(medvol,medvolU,VOL_FACTORS):null;
+  let medNote='';
+  if(medL){ medNote=`<div class="result-sub">Medium: ${fmtVol(medL)} per well × ${wells} = ${fmtVol(medL*wells)} total</div>`; }
+  const densityNote=needArea&&isFinite(area)&&area>0?`<div class="result-sub">${fmtNum(density,3)} cells/cm² × ${area} cm²/well = ${fmtNum(cellsNeededPerWell,3)} cells/well</div>`:'';
+  showResult('cs_result',`
+    <div class="result-title">Seeding Plan</div>
+    <div class="result-value">${fmtNum(cellsNeededPerWell,3)} cells/well</div>
+    ${densityNote}
+    <div class="result-sub">Take <strong>${fmtVol(totalVol*1e-3)}</strong> of cell suspension (${fmtNum(count/1e6,3)}×10⁶ cells/mL)</div>
+    <div class="result-sub">Total cells needed: <strong>${fmtNum(totalCells,3)}</strong> (${wells} well${wells>1?'s':''})</div>
+    ${medNote}
+  `);
+}
+
+function calcBeerLambert(){
+  const A=parseFloat(document.getElementById('abs_a').value);
+  const eps=parseFloat(document.getElementById('abs_eps').value);
+  const l=parseFloat(document.getElementById('abs_l').value)||1;
+  const mw=parseFloat(document.getElementById('abs_mw').value);
+  if(!isFinite(A)||!isFinite(eps)||!isFinite(l)||eps<=0||l<=0){document.getElementById('abs_result').style.display='none';return;}
+  const cM=A/(eps*l);
+  let extra='';
+  if(isFinite(mw)&&mw>0){
+    const mgml=cM*mw*1000; // g/L → mg/mL
+    extra=`<div class="result-sub">≈ ${fmtNum(mgml,4)} mg/mL (MW = ${mw} g/mol)</div>`;
+  }
+  showResult('abs_result',`
+    <div class="result-title">Protein Concentration</div>
+    <div class="result-value">${fmtConc(cM)}</div>
+    ${extra}
+    <div class="result-sub">A=${A} / (ε=${fmtNum(eps)} × l=${l} cm)</div>
+  `);
+}
+
+function calcDrugDose(){
+  const s=parseFloat(document.getElementById('dd_stock').value);
+  const w=parseFloat(document.getElementById('dd_work').value);
+  const v=parseFloat(document.getElementById('dd_vol').value);
+  const su=document.getElementById('dd_stock_unit').value;
+  const wu=document.getElementById('dd_work_unit').value;
+  const vu=document.getElementById('dd_vol_unit').value;
+  if(![s,w,v].every(x=>isFinite(x)&&x>0)){document.getElementById('dd_result').style.display='none';return;}
+  // Unify conc — if both molar use CONC_FACTORS, if mass/vol use those
+  const molarKeys=Object.keys(CONC_FACTORS);
+  const sM=molarKeys.includes(su)?toBase(s,su,CONC_FACTORS):s*(su==='mg/mL'?1e-3:su==='µg/mL'?1e-6:1e-9);
+  const wM=molarKeys.includes(wu)?toBase(w,wu,CONC_FACTORS):w*(wu==='mg/mL'?1e-3:wu==='µg/mL'?1e-6:1e-9);
+  const vL=toBase(v,vu,VOL_FACTORS);
+  if(wM>sM){showResult('dd_result','Working concentration exceeds stock!','err');return;}
+  const v1L=wM*vL/sM;
+  const dilL=vL-v1L;
+  showResult('dd_result',`
+    <div class="result-title">Dosing Plan</div>
+    <div class="result-value">Add ${fmtVol(v1L)} of stock</div>
+    <div class="result-sub">+ ${fmtVol(dilL)} vehicle/medium → ${fmtVol(vL)} total</div>
+    <div class="result-sub">Dilution factor: ${fmtNum(sM/wM,3)}×</div>
+  `);
+}
+
+function calcHemo(){
+  const c1=parseFloat(document.getElementById('hc1').value)||0;
+  const c2=parseFloat(document.getElementById('hc2').value)||0;
+  const c3=parseFloat(document.getElementById('hc3').value)||0;
+  const c4=parseFloat(document.getElementById('hc4').value)||0;
+  const dil=parseFloat(document.getElementById('hc_dil').value)||1;
+  const filled=[c1,c2,c3,c4].filter(x=>x>0);
+  if(filled.length===0){document.getElementById('hc_result').style.display='none';return;}
+  const avg=(c1+c2+c3+c4)/filled.length;
+  const conc=avg*1e4*dil;
+  const viab=null; // could add trypan if desired
+  showResult('hc_result',`
+    <div class="result-title">Cell Density</div>
+    <div class="result-value">${fmtNum(conc,4)} cells/mL</div>
+    <div class="result-sub">Average count: ${fmtNum(avg,3)} cells/square | Dilution: ${dil}×</div>
+    <div class="result-sub">${fmtNum(conc/1e6,3)} × 10⁶ cells/mL</div>
+  `);
+}
+
+addBufRow();
+</script>
+</body>
+</html>
